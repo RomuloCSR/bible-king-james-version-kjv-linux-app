@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<!-- Test only (testes.ps1): opens the reader and shows ALL 1,189 chapters, one by one.
+     For each verse on screen it checks: text = VPL text minus only the leading "¶ " (byte by byte),
+     class "paragrafo" exactly on the 2,970 verses that start with "¶ ", no "¶" on screen, number [n] in order.
+     (conferir_dados.py already checks that dados/biblia.js is identical to original/eng-kjv2006_vpl.txt.)
+     Not part of the app. -->
+<html><head><meta charset="utf-8"></head><body>
+<iframe id="f" src="../ui/index.html?cap=1-1" style="width:412px;height:700px"></iframe>
+<pre id="r">running</pre>
+<script>
+var f = document.getElementById("f"), r = document.getElementById("r");
+f.onload = function () {
+  var d = f.contentDocument, w = f.contentWindow;
+  if (!d || !w.KJVLeitor) { r.textContent = "TEXTO_FALHOU no access to the reader"; return; }
+  var L = w.BIBLIA.livros, caps = 0, versos = 0, par = 0, erros = [];
+  for (var b = 0; b < L.length; b++) {
+    for (var c = 1; c <= L[b].c.length; c++) {
+      w.KJVLeitor.abrir(b, c);
+      caps++;
+      var ps = d.querySelectorAll("#texto p[data-n]"), fonte = L[b].c[c - 1];
+      if (ps.length !== fonte.length) erros.push(L[b].n + " " + c + " count");
+      for (var i = 0; i < ps.length; i++) {
+        var bruto = fonte[i] || "", eP = bruto.indexOf("\u00b6 ") === 0;
+        var esperado = "[" + (i + 1) + "] " + (eP ? bruto.slice(2) : bruto);
+        var tela = ps[i].textContent;
+        versos++;
+        if (ps[i].classList.contains("paragrafo")) par++;
+        if (tela !== esperado) erros.push(L[b].n + " " + c + ":" + (i + 1) + " text");
+        if (eP !== ps[i].classList.contains("paragrafo")) erros.push(L[b].n + " " + c + ":" + (i + 1) + " paragraph");
+        if (tela.indexOf("\u00b6") >= 0) erros.push(L[b].n + " " + c + ":" + (i + 1) + " shows the sign");
+      }
+    }
+  }
+  var ok = !erros.length && caps === 1189 && versos === 31102 && par === 2970;
+  r.textContent = (ok ? "TEXTO_OK" : "TEXTO_FALHOU") + " books=" + L.length + " chapters=" + caps +
+    " verses=" + versos + " paragraph_spaces=" + par + " errors=" + erros.length + " " + encodeURIComponent(erros.slice(0, 5).join("; "));
+};
+</script></body></html>

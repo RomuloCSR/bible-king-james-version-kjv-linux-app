@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.png binary
+*.ps1 text eol=crlf
+# The original eBible.org files: git never changes a byte
+original/** -text

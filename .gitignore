@@ -1,0 +1,5 @@
+# Final file, screenshots, release text and builds stay out of git
+release-1.0/
+linux/build/
+*.tar.gz
+__pycache__/

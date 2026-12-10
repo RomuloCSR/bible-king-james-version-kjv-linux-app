@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<!-- Test only (testes.ps1): opens Matthew 1, clicks the top icon and the top title and checks that Home opens
+     (list of the 66 books, Old and New Testament). Then Psalms > 23 opens "Psalm 23", Genesis 1:1 is right,
+     and the About has the GitHub link of THIS app. Not part of the app. -->
+<html><head><meta charset="utf-8"></head><body>
+<iframe id="f" src="../ui/index.html?cap=40-1" style="width:412px;height:700px"></iframe>
+<pre id="r">running</pre>
+<script>
+var f = document.getElementById("f"), r = document.getElementById("r");
+f.onload = function () {
+  var d = f.contentDocument, w = f.contentWindow, res = [];
+  if (!d) { r.textContent = "FALHOU: no access to the reader"; return; }
+  function inicioAberto() {
+    var p = d.getElementById("painelLivros");
+    return !p.hidden && d.querySelectorAll("#gradeLivros button").length === 66 &&
+      d.querySelectorAll("#gradeLivros h3").length === 2 && d.getElementById("abasLivros").hidden;
+  }
+  var bt = d.getElementById("btnInicio");
+  res.push("ROTULO_" + (bt && bt.getAttribute("aria-label") === "Home" ? "OK" : "FALHOU"));
+  bt.click();
+  res.push("ICONE_" + (inicioAberto() ? "OK" : "FALHOU"));
+  d.querySelector("#painelLivros [data-fechar]").click();
+  d.getElementById("btnInicioTitulo").click();
+  res.push("TITULO_" + (inicioAberto() ? "OK" : "FALHOU"));
+  /* A book in the list opens its chapters; Psalms 23 opens the reading */
+  d.querySelectorAll("#gradeLivros button")[18].click();
+  d.querySelectorAll("#gradeCaps button")[22].click();
+  res.push("ABRIU_" + (d.getElementById("referencia").textContent === "Psalm 23" &&
+    d.getElementById("onde").textContent === "Psalms • Chapter 23" &&
+    d.getElementById("btnCapitulo").textContent === "Ch. 23" ? "OK" : "FALHOU"));
+  var gn = w.BIBLIA.livros[0].c[0][0];
+  res.push("GN11_" + (gn === "In the beginning God created the heaven and the earth." ? "OK" : "FALHOU"));
+  var gh = d.querySelector("#painelSobre a.botao").getAttribute("href");
+  res.push("GITHUB=" + encodeURIComponent(gh));
+  r.textContent = res.join(" ");
+};
+</script></body></html>
